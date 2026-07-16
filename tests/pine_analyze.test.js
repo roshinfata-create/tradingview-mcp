@@ -7,6 +7,7 @@
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { pineApiReachable, SKIP_REASON } from './helpers/net.js';
 
 // Extracted analyze function matching the tool's logic
 function analyze(source) {
@@ -241,7 +242,8 @@ strategy.entry("Long", strategy.long)`);
 });
 
 describe('pine_check — server compile', () => {
-  it('should compile valid Pine Script via TradingView API', async () => {
+  it('should compile valid Pine Script via TradingView API', async (t) => {
+    if (!await pineApiReachable()) return t.skip(SKIP_REASON);
     const source = `//@version=6
 indicator("API Test", overlay=true)
 plot(close, "Close", color=color.blue)`;
@@ -267,7 +269,8 @@ plot(close, "Close", color=color.blue)`;
     assert.ok(result.result || result.error === undefined, 'Should compile successfully');
   });
 
-  it('should return errors for invalid Pine Script', async () => {
+  it('should return errors for invalid Pine Script', async (t) => {
+    if (!await pineApiReachable()) return t.skip(SKIP_REASON);
     const source = `//@version=6
 indicator("Bad")
 this_function_does_not_exist()`;
@@ -300,7 +303,8 @@ this_function_does_not_exist()`;
     assert.ok(mentionsBadFn, 'Error should mention the bad function via message or ctx.fullName');
   });
 
-  it('should handle empty source gracefully', async () => {
+  it('should handle empty source gracefully', async (t) => {
+    if (!await pineApiReachable()) return t.skip(SKIP_REASON);
     const formData = new URLSearchParams();
     formData.append('source', '');
 

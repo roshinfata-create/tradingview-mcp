@@ -11,6 +11,7 @@ import { execFileSync, execSync } from 'child_process';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { writeFileSync, unlinkSync } from 'fs';
+import { pineApiReachable, SKIP_REASON } from './helpers/net.js';
 
 function require_fs() { return { writeFileSync, unlinkSync }; }
 
@@ -130,7 +131,8 @@ describe('CLI — pine analyze (offline)', () => {
 });
 
 describe('CLI — pine check (server compile)', () => {
-  it('compiles valid Pine Script', () => {
+  it('compiles valid Pine Script', async (t) => {
+    if (!await pineApiReachable()) return t.skip(SKIP_REASON);
     const source = '//@version=6\nindicator("test")\nplot(close)';
     const { stdout, exitCode } = run(['pine', 'check'], { input: source });
     assert.equal(exitCode, 0);
@@ -139,7 +141,8 @@ describe('CLI — pine check (server compile)', () => {
     assert.equal(result.compiled, true);
   });
 
-  it('returns errors for invalid Pine Script', () => {
+  it('returns errors for invalid Pine Script', async (t) => {
+    if (!await pineApiReachable()) return t.skip(SKIP_REASON);
     const source = '//@version=6\nindicator("test")\nplot(nonexistent_var)';
     const { stdout, exitCode } = run(['pine', 'check'], { input: source });
     assert.equal(exitCode, 0);
