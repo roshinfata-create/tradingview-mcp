@@ -7,6 +7,9 @@
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { pineApiSkipReason } from './helpers/network.js';
+
+const SKIP_PINE_API = await pineApiSkipReason();
 
 // Extracted analyze function matching the tool's logic
 function analyze(source) {
@@ -240,7 +243,7 @@ strategy.entry("Long", strategy.long)`);
   });
 });
 
-describe('pine_check — server compile', () => {
+describe('pine_check — server compile', { skip: SKIP_PINE_API }, () => {
   it('should compile valid Pine Script via TradingView API', async () => {
     const source = `//@version=6
 indicator("API Test", overlay=true)

@@ -67,7 +67,21 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
 // ═══════════════════════════════════════════════════════════════════════════
 
-describe('TradingView MCP — Full E2E (70 tools)', () => {
+/** Probe for a live TradingView chart target on the CDP port. */
+async function tradingViewAvailable() {
+  try {
+    const targets = await CDP.List({ host: 'localhost', port: 9222 });
+    return targets.some(t => t.url && t.url.includes('tradingview.com/chart'));
+  } catch {
+    return false;
+  }
+}
+
+const SKIP_E2E = (await tradingViewAvailable())
+  ? false
+  : 'TradingView Desktop not running with --remote-debugging-port=9222';
+
+describe('TradingView MCP — Full E2E (70 tools)', { skip: SKIP_E2E }, () => {
 
   before(async () => {
     try {

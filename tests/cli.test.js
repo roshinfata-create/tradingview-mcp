@@ -11,6 +11,9 @@ import { execFileSync, execSync } from 'child_process';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { writeFileSync, unlinkSync } from 'fs';
+import { pineApiSkipReason } from './helpers/network.js';
+
+const SKIP_PINE_API = await pineApiSkipReason();
 
 function require_fs() { return { writeFileSync, unlinkSync }; }
 
@@ -129,7 +132,7 @@ describe('CLI — pine analyze (offline)', () => {
   });
 });
 
-describe('CLI — pine check (server compile)', () => {
+describe('CLI — pine check (server compile)', { skip: SKIP_PINE_API }, () => {
   it('compiles valid Pine Script', () => {
     const source = '//@version=6\nindicator("test")\nplot(close)';
     const { stdout, exitCode } = run(['pine', 'check'], { input: source });
